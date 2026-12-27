@@ -13,3 +13,6 @@
 @media(max-width:500px){.order-review-bar{align-items:flex-start;flex-direction:column;padding:16px}.order-review-bar .btn{width:100%}.selection-row{grid-template-columns:minmax(0,1fr) 76px;gap:8px}.selection-price{text-align:left}.remove-item{text-align:right}.product-actions{grid-template-columns:86px 1fr}.order-summary{padding:16px}}
 
 @media(max-width:360px){.brand img{width:78px;height:78px}.brand strong{font-size:1.03rem}.brand small{font-size:.64rem}}
+
+/* Automatic quantity selection: no separate update button. */
+.product-actions{display:block;max-width:125px;margin-top:4px}.product-actions select{min-height:46px}.product-other-selections{font-size:.84rem;margin:10px 0 0;line-height:1.4}
