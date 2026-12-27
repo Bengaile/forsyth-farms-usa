@@ -6,7 +6,7 @@ Official website for Forsyth Farms USA, a family-owned farm and artisan kitchen 
 Clone this repository, open the folder in VS Code, and open index.html with Live Server or serve with `python3 -m http.server 8000` and visit http://localhost:8000. No package installation or build step.
 
 ## Starter scope
-Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (including the original menu) and the client logo; no cart, checkout or automated scheduler. A single preview-only order request form, plus the existing workshop inquiry link. No production data is transmitted or stored by the prototype form. No Charleston Donuts credentials, endpoints, domain configuration or assets.
+Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (including the original menu) and the client logo; no cart, checkout or automated scheduler. A single preview-only order request form with product/flavor/package dropdowns, quantities, editable selections and estimated subtotal, plus the existing workshop inquiry link. No production data is transmitted or stored by the prototype form. No Charleston Donuts credentials, endpoints, domain configuration or assets.
 
 ## Content & price maintenance
 `assets/js/menu-data.js` is the prototype product source. All 29 priced entries were transcribed from the original menu Hannah sent December 14, 2026. The original menu is also displayed. `assets/data/menu-import.csv` is an initial import snapshot for Google Sheets; it is not live-synced. Approve all prices, names, and availability before going live. Remove outdated menu artwork when the source is updated.
@@ -14,7 +14,7 @@ Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (incl
 ## Launch checklist
 - Hannah and Mary approve copy, logo, photos, menu, rabbit milestones, workshop terms and phone/contact routing.
 - Confirm Google Form link and ownership.
-- Create client-owned Formspree endpoint, connect and test using an authorized test submission; do not reuse Donut Connection's endpoint.
+- Obtain Hannah’s new dedicated Forsyth Farms Gmail address. Create a client-owned Formspree endpoint, route order requests to that verified business inbox and test with an authorized test submission; do not reuse Donut Connection's endpoint or Hannah's personal inbox. Keep preview-only until confirmed.
 - Confirm pickup locations, lead times, payment arrangements, and required business/food disclosures.
 - Confirm Google Sheets menu workflow; publish only approved product data.
 - Choose hosting, configure domain and HTTPS, remove draft noindex metadata after approval.

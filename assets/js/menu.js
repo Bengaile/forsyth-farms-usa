@@ -1,8 +1,40 @@
 (() => {
-const data=window.FF_MENU||[], grid=document.querySelector('#menu-grid'), search=document.querySelector('#menu-search'), cat=document.querySelector('#menu-category'), status=document.querySelector('#menu-status');
-const categories=[...new Set(data.map(x=>x[0]))];
-categories.forEach(c=>{const opt=document.createElement('option');opt.value=c;opt.textContent=c;cat.append(opt)});
-function render(){grid.replaceChildren();const q=search.value.trim().toLowerCase();let count=0;categories.filter(c=>!cat.value||cat.value===c).forEach(c=>{const rows=data.filter(x=>x[0]===c&&[x[0],x[1],x[3]].some(v=>v.toLowerCase().includes(q)));if(!rows.length)return;count+=rows.length;const section=document.createElement('section');section.className='menu-group';const h=document.createElement('h2');h.textContent=c;section.append(h);rows.forEach(x=>{const row=document.createElement('div');row.className='menu-item';const desc=document.createElement('div');const name=document.createElement('strong');name.textContent=x[1];const unit=document.createElement('small');unit.textContent=x[3];desc.append(name,unit);const price=document.createElement('span');price.className='price';price.textContent='$'+x[2];row.append(desc,price);section.append(row)});grid.append(section)});status.textContent=count?count+' menu choices':'No matches. Try a different search.'}
-search.addEventListener('input',render);cat.addEventListener('change',render);render();
-const form=document.querySelector('#request-form');form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form);const panel=document.querySelector('#request-preview');panel.hidden=false;panel.textContent='Preview only — not sent.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\nRequested items: '+d.get('items')+'\nPreferred pickup: '+(d.get('pickup')||'To be arranged')+'\nNotes: '+(d.get('notes')||'None');panel.focus()});form.addEventListener('reset',()=>{const panel=document.querySelector('#request-preview');panel.hidden=true;panel.textContent=''});
+'use strict';
+const data = window.FF_MENU || [];
+const $ = sel => document.querySelector(sel);
+const grid = $('#menu-grid'), search = $('#menu-search'), cat = $('#menu-category'), status = $('#menu-status');
+const form = $('#request-form'), panel = $('#request-preview'), preview = $('#preview-button'), list = $('#request-items');
+const chosen = new Map(), money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
+const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
+const groupTitle = r => r[0] !== 'More from the Kitchen' ? r[0] : r[1].startsWith('Chocolate Chip Cookie') ? 'Chocolate Chip Cookies' : r[1];
+const products = new Map();
+data.forEach((r,i)=>{ const title=groupTitle(r); if(!products.has(title))products.set(title,[]);products.get(title).push({r,i}); });
+const cats=[...new Set(data.map(r=>r[0]))];
+cats.forEach(c=>{const opt=el('option','',c);opt.value=c;cat.append(opt)});
+function optionLabel(r){return (r[0]==='More from the Kitchen'?r[3]:r[1]+' · '+r[3])+' — '+money(r[2]);}
+function lineLabel(r){return r[0]==='More from the Kitchen'?r[1]:r[0]+' — '+r[1];}
+function subtotal(){return [...chosen].reduce((sum,[i,q])=>sum+data[i][2]*q,0)}
+function clearPreview(){panel.hidden=true;panel.textContent='';}
+function syncTotals(){const units=[...chosen.values()].reduce((sum,q)=>sum+q,0);$('#order-bar-count').textContent=units===0?'No items added':units+' order unit'+(units===1?'':'s')+' selected';$('#order-bar-total').textContent='Estimated subtotal: '+money(subtotal());$('#request-total').textContent=money(subtotal());preview.disabled=chosen.size===0;}
+function renderOrder(){list.replaceChildren();if(!chosen.size)list.append(el('p','empty-order muted','Choose an item above to begin your request.'));
+for(const [i,q] of chosen){const r=data[i], row=el('div','selection-row'), name=el('div');name.append(el('span','selection-name',lineLabel(r)),el('small','selection-unit',r[3]+' · '+money(r[2])+' each'));
+const field=el('div','field'), label=el('label','','Qty'), qty=el('input');label.htmlFor='selection-qty-'+i;qty.id=label.htmlFor;qty.type='number';qty.min='1';qty.max='999';qty.step='1';qty.value=q;qty.required=true;qty.setAttribute('aria-label','Quantity for '+lineLabel(r)+' '+r[3]);field.append(label,qty);
+const cost=el('span','selection-price',money(r[2]*q)), remove=el('button','remove-item','Remove');remove.type='button';remove.setAttribute('aria-label','Remove '+lineLabel(r)+' '+r[3]);qty.addEventListener('change',()=>{if(!qty.checkValidity()){qty.value=chosen.get(i);qty.reportValidity();return;}chosen.set(i,Number(qty.value));cost.textContent=money(r[2]*Number(qty.value));clearPreview();syncTotals();});remove.addEventListener('click',()=>{chosen.delete(i);clearPreview();renderOrder();$('#add-status').textContent='Removed '+lineLabel(r);});row.append(name,field,cost,remove);list.append(row);}
+syncTotals();}
+function field(labelText,id,control){const wrap=el('div','field'), label=el('label','',labelText);label.htmlFor=id;control.id=id;wrap.append(label,control);return wrap;}
+function render(){grid.replaceChildren();const q=search.value.trim().toLowerCase();let count=0;
+let k=0;for(const [title,variants] of products){const visible=variants.filter(({r})=>(!cat.value||cat.value===r[0])&&[title,r[0],r[1],r[3]].some(v=>v.toLowerCase().includes(q)));if(!visible.length)continue;count+=visible.length;k++;
+const card=el('section','menu-group product-picker');card.append(el('h2','',title));
+const single=visible.length===1;const select=el('select');for(const {r,i} of visible){const o=el('option','',optionLabel(r));o.value=String(i);select.append(o);}
+const label=visible[0].r[0]==='More from the Kitchen'?'Package size':'Flavor';card.append(field(single?'Selection':label,'product-option-'+k,select));
+const actions=el('div','product-actions'), qty=el('input');qty.type='number';qty.min='1';qty.max='999';qty.step='1';qty.value='1';qty.required=true;actions.append(field('Quantity','product-qty-'+k,qty));const add=el('button','btn','Add to request');add.type='button';actions.append(add);card.append(actions);
+const cost=el('div','product-price'), unit=el('span'), amount=el('strong');cost.append(unit,amount);card.append(cost);
+const update=()=>{const r=data[Number(select.value)];unit.textContent=r[3]+' · '+money(r[2])+' each';amount.textContent=qty.checkValidity()?money(Number(qty.value)*r[2]):'—';};
+select.addEventListener('change',update);qty.addEventListener('input',update);update();
+add.addEventListener('click',()=>{if(!qty.reportValidity())return;const i=Number(select.value), n=Number(qty.value), previous=chosen.get(i)||0;if(!Number.isInteger(n)||n<1||n+previous>999){$('#add-status').textContent='Maximum 999 order units per selection. Contact Hannah for large orders.';qty.setCustomValidity('Maximum 999 units per selection.');qty.reportValidity();qty.setCustomValidity('');return;}chosen.set(i,n+previous);clearPreview();renderOrder();$('#add-status').textContent='Added '+n+' × '+lineLabel(data[i]);add.textContent='Added ✓';setTimeout(()=>{add.textContent='Add to request'},1100);});grid.append(card);
+}status.textContent=count?count+' menu choices':'No matches. Try a different search.';}
+search.addEventListener('input',render);cat.addEventListener('change',render);render();renderOrder();
+form.addEventListener('input',clearPreview);
+form.addEventListener('submit',e=>{e.preventDefault();if(!chosen.size)return;const d=new FormData(form);const lines=[...chosen].map(([i,q])=>{const r=data[i];return q+' × '+lineLabel(r)+' ('+r[3]+') — '+money(r[2]*q)});panel.hidden=false;panel.textContent='Preview only — not sent.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\n\nRequested items:\n'+lines.join('\n')+'\n\nEstimated subtotal: '+money(subtotal())+'\nPreferred pickup: '+(d.get('pickup')||'To be arranged')+'\nNotes: '+(d.get('notes')||'None')+'\n\nFinal price, availability and pickup arrangements are confirmed by Hannah.';panel.focus();});
+form.addEventListener('reset',()=>{chosen.clear();clearPreview();renderOrder();});
 })();
