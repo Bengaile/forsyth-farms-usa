@@ -16,6 +16,7 @@ Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (incl
 - Confirm Google Form link and ownership.
 - Obtain Hannah’s new dedicated Forsyth Farms Gmail address. Create a client-owned Formspree endpoint, route order requests to that verified business inbox and test with an authorized test submission; do not reuse Donut Connection's endpoint or Hannah's personal inbox. Keep preview-only until confirmed.
 - Confirm pickup locations, lead times, payment arrangements, and required business/food disclosures.
+- Confirm whether menu prices are tax-inclusive and have Hannah or her tax professional verify the South Carolina tax treatment by product, fulfillment location and consumption type (state and local taxes, including any applicable hospitality tax). No rate or exemption assumed; order previews show tax and final total as pending until confirmed.
 - Confirm Google Sheets menu workflow; publish only approved product data.
 - Choose hosting, configure domain and HTTPS, remove draft noindex metadata after approval.
 - Design and approve QR business card after domain is active.
