@@ -6,7 +6,7 @@ Official website for Forsyth Farms USA, a family-owned farm and artisan kitchen 
 Clone this repository, open the folder in VS Code, and open index.html with Live Server or serve with `python3 -m http.server 8000` and visit http://localhost:8000. No package installation or build step.
 
 ## Starter scope
-Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (including the original menu) and the client logo; no cart, checkout or automated scheduler. A single preview-only order request form with product/flavor/package dropdowns, quantities, editable selections and estimated subtotal, plus the existing workshop inquiry link. No production data is transmitted or stored by the prototype form. No Charleston Donuts credentials, endpoints, domain configuration or assets.
+Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (including the original menu) and the client logo; no cart, checkout or automated scheduler. A single preview-only order request form with product/flavor/package dropdowns and automatic zero-to-12 quantity updates, editable selections and estimated subtotal, plus the existing workshop inquiry link. No production data is transmitted or stored by the prototype form. No Charleston Donuts credentials, endpoints, domain configuration or assets.
 
 ## Content & price maintenance
 `assets/js/menu-data.js` is the prototype product source. All 29 priced entries were transcribed from the original menu Hannah sent December 14, 2026. The original menu is also displayed. `assets/data/menu-import.csv` is an initial import snapshot for Google Sheets; it is not live-synced. Approve all prices, names, and availability before going live. Remove outdated menu artwork when the source is updated.
