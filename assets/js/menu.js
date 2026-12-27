@@ -4,6 +4,8 @@ const data = window.FF_MENU || [];
 const $ = sel => document.querySelector(sel);
 const grid = $('#menu-grid'), search = $('#menu-search'), cat = $('#menu-category'), status = $('#menu-status');
 const form = $('#request-form'), panel = $('#request-preview'), preview = $('#preview-button'), list = $('#request-items');
+// Prototype-only calculation; do not use for actual tax collection until treatment and rates are verified.
+const SAMPLE_TAX_RATE = 0.06;
 const chosen = new Map(), money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
 const el = (tag, cls, text) => { const n=document.createElement(tag); if(cls)n.className=cls; if(text!==undefined)n.textContent=text; return n; };
 function quantitySelect(value=1){const select=el('select');for(let n=1;n<=12;n++){const opt=el('option','',String(n));opt.value=String(n);select.append(opt);}select.value=String(value);select.required=true;return select;}
@@ -15,8 +17,10 @@ cats.forEach(c=>{const opt=el('option','',c);opt.value=c;cat.append(opt)});
 function optionLabel(r){return (r[0]==='More from the Kitchen'?r[3]:r[1]+' · '+r[3])+' — '+money(r[2]);}
 function lineLabel(r){return r[0]==='More from the Kitchen'?r[1]:r[0]+' — '+r[1];}
 function subtotal(){return [...chosen].reduce((sum,[i,q])=>sum+data[i][2]*q,0)}
+function sampleTax(){return Math.round(Math.round(subtotal()*100)*SAMPLE_TAX_RATE)/100;}
+function sampleTotal(){return subtotal()+sampleTax();}
 function clearPreview(){panel.hidden=true;panel.textContent='';}
-function syncTotals(){const units=[...chosen.values()].reduce((sum,q)=>sum+q,0);$('#order-bar-count').textContent=units===0?'No items added':units+' order unit'+(units===1?'':'s')+' selected';$('#order-bar-total').textContent='Subtotal (before applicable tax): '+money(subtotal());$('#request-total').textContent=money(subtotal());preview.disabled=chosen.size===0;}
+function syncTotals(){const units=[...chosen.values()].reduce((sum,q)=>sum+q,0);$('#order-bar-count').textContent=units===0?'No items added':units+' order unit'+(units===1?'':'s')+' selected';$('#order-bar-total').textContent='Subtotal (before applicable tax): '+money(subtotal());$('#request-total').textContent=money(subtotal());$('#request-tax').textContent=money(sampleTax());$('#request-grand-total').textContent=money(sampleTotal());preview.disabled=chosen.size===0;}
 function renderOrder(){list.replaceChildren();if(!chosen.size)list.append(el('p','empty-order muted','Choose an item above to begin your request.'));
 for(const [i,q] of chosen){const r=data[i], row=el('div','selection-row'), name=el('div');name.append(el('span','selection-name',lineLabel(r)),el('small','selection-unit',r[3]+' · '+money(r[2])+' each'));
 const field=el('div','field'), label=el('label','','Qty'), qty=quantitySelect(q);label.htmlFor='selection-qty-'+i;qty.id=label.htmlFor;qty.setAttribute('aria-label','Quantity for '+lineLabel(r)+' '+r[3]);field.append(label,qty);
@@ -36,6 +40,6 @@ add.addEventListener('click',()=>{if(!qty.reportValidity())return;const i=Number
 }status.textContent=count?count+' menu choices · For quantities over 12 per selection, contact Hannah.':'No matches. Try a different search.';}
 search.addEventListener('input',render);cat.addEventListener('change',render);render();renderOrder();
 form.addEventListener('input',clearPreview);
-form.addEventListener('submit',e=>{e.preventDefault();if(!chosen.size)return;const d=new FormData(form);const lines=[...chosen].map(([i,q])=>{const r=data[i];return q+' × '+lineLabel(r)+' ('+r[3]+') — '+money(r[2]*q)});panel.hidden=false;panel.textContent='Preview only — not sent.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\n\nRequested items:\n'+lines.join('\n')+'\n\nEstimated subtotal: '+money(subtotal())+'\nApplicable sales tax: To be confirmed\nFinal order total: To be confirmed\nPreferred pickup: '+(d.get('pickup')||'To be arranged')+'\nNotes: '+(d.get('notes')||'None')+'\n\nHannah will confirm applicable sales tax, final price, availability and pickup arrangements before payment.';panel.focus();});
+form.addEventListener('submit',e=>{e.preventDefault();if(!chosen.size)return;const d=new FormData(form);const lines=[...chosen].map(([i,q])=>{const r=data[i];return q+' × '+lineLabel(r)+' ('+r[3]+') — '+money(r[2]*q)});panel.hidden=false;panel.textContent='Preview only — not sent.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\n\nRequested items:\n'+lines.join('\n')+'\n\nEstimated subtotal: '+money(subtotal())+'\nSample sales tax (6%): '+money(sampleTax())+'\nIllustrative total: '+money(sampleTotal())+'\nActual tax and final total: To be confirmed\nPreferred pickup: '+(d.get('pickup')||'To be arranged')+'\nNotes: '+(d.get('notes')||'None')+'\n\nSample rate is for prototype testing only; actual tax treatment and local rates are not verified. Hannah will confirm applicable sales tax, final price, availability and pickup arrangements before payment.';panel.focus();});
 form.addEventListener('reset',()=>{chosen.clear();clearPreview();renderOrder();});
 })();
