@@ -71,6 +71,7 @@ if(TEST_MODE){
     const d=Object.fromEntries(new FormData(form));
     return {...d,request_id:makeId(kind),source:'Forsyth Farms USA internal test',test_mode:'true',request_type:kind,subject:'[TEST ONLY] Forsyth Farms USA '+(kind==='order'?'Order':'Workshop Request')};
   }
+  function automationRecord(record){const bytes=new TextEncoder().encode(JSON.stringify(record));let binary='';for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary);}
   async function sendTest(kind,payload,button,status){
     if(!TEST_MODE||button.dataset.sending==='true')return;
     button.dataset.sending='true';button.disabled=true;status.textContent='Sending internal test…';
@@ -111,12 +112,16 @@ if(TEST_MODE){
       'Order Status':'TEST ONLY — no payment. Actual tax, availability, fulfillment and any delivery fee must be confirmed.',
       subject:'[TEST ONLY] Forsyth Farms USA — Order '+fields.request_id.slice(-8)
     };
+    orderPayload['Automation Record']=automationRecord({version:1,mode:'test',kind:'order',id:fields.request_id,name:fields.name,email:fields.email,contact:fields.contact,fulfillment:fields.fulfillment,date:fulfillment_date||'',time:fulfillment_time||'',address:fields.delivery_address||'',notes:fields.notes||'',items:[...chosen].map(([i,q])=>({id:'FF-'+String(i+1).padStart(3,'0'),qty:q,price:data[i][2]})),subtotal:subtotal(),sampleTax:sampleTax(),sampleTotal:sampleTotal()});
     await sendTest('order',orderPayload,testOrderButton,$('#test-order-status'));
   });
   wf.addEventListener('submit',async(e)=>{
     e.preventDefault();if(!wf.reportValidity())return;
     const button=wf.querySelector('button[type=submit]');
-    await sendTest('workshop',testPayload(wf,'workshop'),button,$('#test-workshop-status'));
+    const w=testPayload(wf,'workshop');
+    const wp={...w,subject:'[TEST ONLY] Forsyth Farms USA — Workshop '+w.request_id.slice(-8)};
+    wp['Automation Record']=automationRecord({version:1,mode:'test',kind:'workshop',id:w.request_id,name:w.organizer,email:w.email,phone:w.phone||'',workshopType:w.workshop_type,participants:Number(w.participants),date:w.preferred_date||'',time:w.preferred_time||'',venue:w.venue||'',notes:w.notes||''});
+    await sendTest('workshop',wp,button,$('#test-workshop-status'));
   });
 } else {
   // Even direct scripted submit events on the hidden form cannot transmit data.
