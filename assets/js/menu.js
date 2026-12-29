@@ -77,7 +77,7 @@ if(TEST_MODE){
     try{
       const response=await fetch(ENDPOINTS[kind],{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
       if(!response.ok)throw Error('HTTP '+response.status);
-      status.textContent='Test submission accepted by Formspree. Check GBI email. Reference: '+payload.request_id;
+      status.textContent='Test submission accepted by Formspree. Check GBI email. Reference: '+(payload.request_id||payload['Order Reference']);
       return true;
     }catch(err){
       status.textContent='Test not verified ('+err.message+'). Check Formspree submissions before trying again to avoid a duplicate.';
@@ -89,17 +89,28 @@ if(TEST_MODE){
     const payload=testPayload(form,'order');
     // Formspree's default notification displays every field; send readable text, not raw item JSON.
     const {fulfillment_date,fulfillment_time,...fields}=payload;
+    // Use one field per item so Formspree displays a separate block on mobile.
+    const itemFields=Object.fromEntries([...chosen].map(([i,q],index)=>{
+      const r=data[i];
+      return [index===0?'Ordered Items':'Item '+(index+1),lineLabel(r)+' ('+r[3]+') — Qty: '+q+' — Total: '+money(r[2]*q)];
+    }));
     const orderPayload={
-      name:fields.name,contact:fields.contact,email:fields.email,
-      fulfillment:fields.fulfillment,
+      'Customer Name':fields.name,
+      email:fields.email,
+      ...(fields.contact.trim().toLowerCase()!==fields.email.trim().toLowerCase()?{'Alternate Contact':fields.contact}:{}),
+      'Fulfillment Method':fields.fulfillment,
       [fields.fulfillment+' Date']:formattedDate(fulfillment_date),
       [fields.fulfillment+' Time']:formattedTime(fulfillment_time),
       ...(fields.fulfillment==='Delivery'?{'Delivery Address':fields.delivery_address}:{}),
-      'Ordered Items':[...chosen].map(([i,q],index)=>{const r=data[i];return (index+1)+'. '+lineLabel(r)+' ('+r[3]+') — Qty: '+q+' — Extended total: '+money(r[2]*q);}).join(';\n'),
-      'Merchandise Subtotal':money(subtotal()),'Sample Sales Tax (6%)':money(sampleTax()),'Illustrative Order Total':money(sampleTotal()),
-      notes:fields.notes||'None',request_id:fields.request_id,source:fields.source,test_mode:fields.test_mode,request_type:fields.request_type,subject:fields.subject
+      ...itemFields,
+      'Subtotal':money(subtotal()),
+      'Estimated Tax (6% sample)':money(sampleTax()),
+      'Estimated Total':money(sampleTotal()),
+      ...(fields.notes.trim()?{'Order Notes':fields.notes}:{}),
+      'Order Reference':fields.request_id,
+      'Order Status':'TEST ONLY — no payment. Actual tax, availability, fulfillment and any delivery fee must be confirmed.',
+      subject:'[TEST ONLY] Forsyth Farms USA — Order '+fields.request_id.slice(-8)
     };
-    orderPayload.tax_status='Illustrative only, unverified; no payment';orderPayload.delivery_fee_status='Not included; to be confirmed';
     await sendTest('order',orderPayload,testOrderButton,$('#test-order-status'));
   });
   wf.addEventListener('submit',async(e)=>{
