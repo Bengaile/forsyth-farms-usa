@@ -21,3 +21,9 @@ Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (incl
 - Choose hosting, configure domain and HTTPS, remove draft noindex metadata after approval.
 - Design and approve QR business card after domain is active.
 - No platform, paid service or deployment has been activated.
+
+## Formspree internal testing (separate branch only)
+- Test endpoints: Customer Orders `xzegoydr`, Workshop Requests `moewryjl`, temporary recipient GBI.
+- Serve this branch on localhost and visit `/menu.html?ff_test=1`. Use synthetic test data only. Public domains always remain preview-only, including if the query parameter is present. Do not publish or merge this branch until final inbox, platform ownership, tax/fulfillment and hosting decisions are approved; production activation requires a deliberate code change.
+- First preview an order, then choose Send test order to GBI. Workshop tests use the internal form beneath the existing workshop inquiry link. Check each test in its Formspree dashboard and GBI inbox. A failed or uncertain response must be checked before retrying.
+- Customer confirmations and Google Sheets integration are not yet active. Use separate test data for Apps Script; never send a customer's confirmation merely because an order request was received.
