@@ -24,6 +24,5 @@
 /* Fulfillment preferences */
 .field[hidden]{display:none}.fulfillment-note{font-size:.9rem;line-height:1.5;margin:0}.request-form #delivery-address{min-height:90px}
 
-/* Thicken only the original handwritten logo lettering on the header. The original artwork file remains untouched. */
-.brand::after{content:"";position:absolute;left:0;top:50%;transform:translateY(-50%);width:var(--header-logo-size);height:var(--header-logo-size);pointer-events:none;background-image:url("../images/logo.webp"),url("../images/logo.webp"),url("../images/logo.webp"),url("../images/logo.webp");background-size:contain;background-repeat:no-repeat;background-position:calc(50% - .55px) center,calc(50% + .55px) center,center calc(50% - .55px),center calc(50% + .55px);background-blend-mode:lighten;mix-blend-mode:lighten;clip-path:polygon(16% 32%,72% 32%,72% 46%,71% 46%,71% 62%,24% 62%,24% 47%,16% 47%)}
+/* Homestead logo preview: original logo asset retained for easy restoration. */
 .site-header a:focus-visible{outline-color:var(--aqua)}
