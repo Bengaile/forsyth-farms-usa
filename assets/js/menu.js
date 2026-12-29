@@ -31,9 +31,9 @@ function lineLabel(r){return r[0]==='More from the Kitchen'?r[1]:r[0]+' — '+r[
 function subtotal(){return [...chosen].reduce((sum,[i,q])=>sum+data[i][2]*q,0)}
 function sampleTax(){return Math.round(Math.round(subtotal()*100)*SAMPLE_TAX_RATE)/100;}
 function sampleTotal(){return subtotal()+sampleTax();}
-function clearPreview(){panel.hidden=true;panel.textContent='';if(testOrderButton)testOrderButton.disabled=true;}
+function clearPreview(){panel.hidden=true;panel.textContent='';$('#place-order-controls').hidden=true;$('#test-order-controls').hidden=true;if(testOrderButton)testOrderButton.disabled=true;}
 function syncTotals(){const units=[...chosen.values()].reduce((sum,q)=>sum+q,0);$('#order-bar-count').textContent=units===0?'No items added':units+' order unit'+(units===1?'':'s')+' selected';$('#order-bar-total').textContent='Subtotal (before applicable tax): '+money(subtotal());$('#request-total').textContent=money(subtotal());$('#request-tax').textContent=money(sampleTax());$('#request-grand-total').textContent=money(sampleTotal());preview.disabled=chosen.size===0;}
-function renderOrder(){list.replaceChildren();if(!chosen.size)list.append(el('p','empty-order muted','Choose an item above to begin your request.'));
+function renderOrder(){list.replaceChildren();if(!chosen.size)list.append(el('p','empty-order muted','Choose an item above to begin your order.'));
 for(const [i,q] of chosen){const r=data[i], row=el('div','selection-row'), name=el('div');name.append(el('span','selection-name',lineLabel(r)),el('small','selection-unit',r[3]+' · '+money(r[2])+' each'));
 const field=el('div','field'), label=el('label','','Qty'), qty=quantityControl(q,1,lineLabel(r)+' '+r[3]);label.htmlFor='selection-qty-'+i;qty.id=label.htmlFor;qty.setAttribute('aria-label','Quantity for '+lineLabel(r)+' '+r[3]);field.append(label,qty.stepper);
 const cost=el('span','selection-price',money(r[2]*q)), remove=el('button','remove-item','Remove');remove.type='button';remove.setAttribute('aria-label','Remove '+lineLabel(r)+' '+r[3]);qty.addEventListener('change',()=>{if(!qty.checkValidity()){setQuantity(qty,chosen.get(i));qty.reportValidity();return;}chosen.set(i,Number(qty.value));syncPicker(i);cost.textContent=money(r[2]*Number(qty.value));clearPreview();syncTotals();});remove.addEventListener('click',()=>{chosen.delete(i);syncPicker(i);clearPreview();renderOrder();$('#add-status').textContent='Removed '+lineLabel(r);});row.append(name,field,cost,remove);list.append(row);}
@@ -56,20 +56,20 @@ grid.append(card);
 }status.textContent=count?count+' menu choices · For quantities over 12 per selection, contact Hannah.':'No matches. Try a different search.';}
 search.addEventListener('input',render);cat.addEventListener('change',render);render();renderOrder();
 form.addEventListener('input',clearPreview);
-form.addEventListener('submit',e=>{e.preventDefault();syncFulfillment();if(!chosen.size||!form.reportValidity())return;const d=new FormData(form);const lines=[...chosen].map(([i,q])=>{const r=data[i];return q+' × '+lineLabel(r)+' ('+r[3]+') — '+money(r[2]*q)});panel.hidden=false;panel.textContent='Preview only — not sent.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\n\nRequested items:\n'+lines.join('\n')+'\n\nEstimated subtotal: '+money(subtotal())+'\nSample sales tax (6%): '+money(sampleTax())+'\nIllustrative total: '+money(sampleTotal())+'\nActual tax and final total: To be confirmed\nFulfillment: '+d.get('fulfillment')+(d.get('fulfillment')==='Delivery'?'\nDelivery address: '+d.get('delivery_address')+'\nDelivery fee: To be confirmed (not included)':'')+'\nPreferred date: '+formattedDate(d.get('fulfillment_date'))+'\nPreferred time: '+formattedTime(d.get('fulfillment_time'))+'\nNotes: '+(d.get('notes')||'None')+'\n\nSample rate is for prototype testing only; actual tax treatment and local rates are not verified. Hannah will confirm applicable sales tax, final price, availability, pickup or delivery arrangements, and any delivery fee before payment.';panel.focus();if(TEST_MODE)testOrderButton.disabled=false;});
+form.addEventListener('submit',e=>{e.preventDefault();syncFulfillment();if(!chosen.size||!form.reportValidity())return;const d=new FormData(form);const lines=[...chosen].map(([i,q])=>{const r=data[i];return q+' × '+lineLabel(r)+' ('+r[3]+') — '+money(r[2]*q)});panel.hidden=false;panel.textContent='Review your order — not placed.\n\nName: '+d.get('name')+'\nContact: '+d.get('contact')+'\n\nOrder items:\n'+lines.join('\n')+'\n\nEstimated subtotal: '+money(subtotal())+'\nSample sales tax (6%): '+money(sampleTax())+'\nIllustrative total: '+money(sampleTotal())+'\nActual tax and final total: To be confirmed\nFulfillment: '+d.get('fulfillment')+(d.get('fulfillment')==='Delivery'?'\nDelivery address: '+d.get('delivery_address')+'\nDelivery fee: To be confirmed (not included)':'')+'\nPreferred date: '+formattedDate(d.get('fulfillment_date'))+'\nPreferred time: '+formattedTime(d.get('fulfillment_time'))+'\nNotes: '+(d.get('notes')||'None')+'\n\nSample rate is for prototype testing only; actual tax treatment and local rates are not verified. Hannah will confirm applicable sales tax, final price, availability, pickup or delivery arrangements, and any delivery fee before payment.';panel.focus();if(TEST_MODE){$('#test-order-controls').hidden=false;testOrderButton.disabled=testOrderButton.dataset.sending==='true';}else $('#place-order-controls').hidden=false;});
 form.addEventListener('reset',()=>{chosen.clear();for(const p of visiblePickers){setQuantity(p.qty,0);p.update();}clearPreview();renderOrder();setTimeout(syncFulfillment,0);});
 
 if(TEST_MODE){
   $('#test-mode-notice').hidden=false;
   $('#test-email-field').hidden=false;
   const email=$('#test-email');email.disabled=false;email.required=true;
-  $('#test-order-controls').hidden=false;
+  $('#order-preview-notice').hidden=true;
   const wf=$('#test-workshop-form');wf.hidden=false;
   $('#workshop-date').min=todayLocal();
   const makeId=(kind)=>'TEST-'+kind+'-'+crypto.randomUUID();
   function testPayload(form,kind){
     const d=Object.fromEntries(new FormData(form));
-    return {...d,request_id:makeId(kind),source:'Forsyth Farms USA internal test',test_mode:'true',request_type:kind,subject:'[TEST ONLY] Forsyth Farms USA '+kind+' request'};
+    return {...d,request_id:makeId(kind),source:'Forsyth Farms USA internal test',test_mode:'true',request_type:kind,subject:'[TEST ONLY] Forsyth Farms USA '+(kind==='order'?'Order':'Workshop Request')};
   }
   async function sendTest(kind,payload,button,status){
     if(!TEST_MODE||button.dataset.sending==='true')return;
