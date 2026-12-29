@@ -9,7 +9,7 @@ Clone this repository, open the folder in VS Code, and open index.html with Live
 Three pages: Home, Our Story, Menu & Ordering. Six client-provided visuals (including the original menu) and the client logo; no cart, checkout or automated scheduler. A single preview-only order request form with product/flavor/package dropdowns and automatic minus/plus quantity controls (0–12), editable selections and estimated subtotal, pickup/delivery preference, conditional delivery address, preferred date and time, plus the existing workshop inquiry link. No production data is transmitted or stored by the prototype form. No Charleston Donuts credentials, endpoints, domain configuration or assets.
 
 ## Content & price maintenance
-`assets/js/menu-data.js` is the prototype product source. All 29 priced entries were transcribed from the original menu Hannah sent December 14, 2026. The original menu is also displayed. `assets/data/menu-import.csv` is an initial import snapshot for Google Sheets; it is not live-synced. Approve all prices, names, and availability before going live. Remove outdated menu artwork when the source is updated.
+`assets/js/menu-data.js` is the prototype product source. The 28 active priced entries were transcribed from Hannah’s December 14, 2026 menu, with sourdough starter removed at her request. The revised menu is also displayed. `assets/data/menu-import.csv` is an initial import snapshot for Google Sheets; it is not live-synced. Approve all prices, names, and availability before going live. Remove outdated menu artwork when the source is updated.
 
 ## Launch checklist
 - Hannah and Mary approve copy, logo, photos, menu, rabbit milestones, workshop terms and phone/contact routing.
