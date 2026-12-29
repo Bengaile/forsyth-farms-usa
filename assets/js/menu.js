@@ -13,7 +13,7 @@ const testOrderButton=$('#send-test-order');
 const fulfillment = $('#fulfillment'), deliveryField = $('#delivery-address-field'), deliveryAddress = $('#delivery-address'), fulfillmentDate = $('#fulfillment-date'), fulfillmentTime = $('#fulfillment-time');
 function todayLocal(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function syncFulfillment(){const delivery=fulfillment.value==='Delivery';deliveryField.hidden=!delivery;deliveryAddress.disabled=!delivery;deliveryAddress.required=delivery;if(!delivery)deliveryAddress.value='';fulfillmentDate.min=todayLocal();fulfillmentDate.required=Boolean(fulfillmentTime.value);}
-function formattedDate(value){if(!value)return 'To be arranged';const [y,m,d]=value.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});}
+function formattedDate(value){if(!value)return 'To be arranged';const [y,m,d]=value.split('-');return m+'/'+d+'/'+y;}
 function formattedTime(value){if(!value)return 'To be arranged';const [h,m]=value.split(':').map(Number);return (h%12||12)+':'+String(m).padStart(2,'0')+' '+(h>=12?'PM':'AM');}
 fulfillment.addEventListener('change',syncFulfillment);fulfillmentTime.addEventListener('change',syncFulfillment);fulfillmentDate.addEventListener('focus',syncFulfillment);syncFulfillment();
 const chosen = new Map(), money = n => new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n);
@@ -86,10 +86,21 @@ if(TEST_MODE){
   }
   testOrderButton.addEventListener('click',async()=>{
     syncFulfillment();if(panel.hidden||!chosen.size||!form.reportValidity())return;
-    const payload=testPayload(form,'order');payload.order_items_json=JSON.stringify([...chosen].map(([i,q])=>{const r=data[i];return {item_id:'MENU-'+(i+1),category:r[0],product:r[1],package_size:r[3],quantity:q,unit_price:r[2],line_total:Math.round(r[2]*q*100)/100};}));
-    payload.merchandise_subtotal=subtotal().toFixed(2);payload.sample_tax=sampleTax().toFixed(2);payload.illustrative_total=sampleTotal().toFixed(2);
-    payload.tax_status='Illustrative only, unverified; no payment';payload.delivery_fee_status='Not included; to be confirmed';
-    await sendTest('order',payload,testOrderButton,$('#test-order-status'));
+    const payload=testPayload(form,'order');
+    // Formspree's default notification displays every field; send readable text, not raw item JSON.
+    const {fulfillment_date,fulfillment_time,...fields}=payload;
+    const orderPayload={
+      name:fields.name,contact:fields.contact,email:fields.email,
+      fulfillment:fields.fulfillment,
+      [fields.fulfillment+' Date']:formattedDate(fulfillment_date),
+      [fields.fulfillment+' Time']:formattedTime(fulfillment_time),
+      ...(fields.fulfillment==='Delivery'?{'Delivery Address':fields.delivery_address}:{}),
+      'Ordered Items':[...chosen].map(([i,q],index)=>{const r=data[i];return (index+1)+'. '+lineLabel(r)+' ('+r[3]+') — Qty: '+q+' — Extended total: '+money(r[2]*q);}).join(';\n'),
+      'Merchandise Subtotal':money(subtotal()),'Sample Sales Tax (6%)':money(sampleTax()),'Illustrative Order Total':money(sampleTotal()),
+      notes:fields.notes||'None',request_id:fields.request_id,source:fields.source,test_mode:fields.test_mode,request_type:fields.request_type,subject:fields.subject
+    };
+    orderPayload.tax_status='Illustrative only, unverified; no payment';orderPayload.delivery_fee_status='Not included; to be confirmed';
+    await sendTest('order',orderPayload,testOrderButton,$('#test-order-status'));
   });
   wf.addEventListener('submit',async(e)=>{
     e.preventDefault();if(!wf.reportValidity())return;
