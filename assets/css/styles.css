@@ -26,3 +26,6 @@
 
 /* Homestead logo preview: original logo asset retained for easy restoration. */
 .site-header a:focus-visible{outline-color:var(--aqua)}
+
+/* Allow the four main navigation links to wrap on mid-size screens. */
+@media(min-width:781px) and (max-width:940px){.nav-wrap{flex-wrap:wrap;gap:10px}.main-nav{flex-wrap:wrap;gap:19px}}
